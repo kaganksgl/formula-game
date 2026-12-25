@@ -12,7 +12,7 @@ To run it locally, download or clone the repository and open `index.html` in a m
 git clone https://github.com/kaganksgl/formula-game.git
 ```
 
-Pick a track, choose 3 or 5 laps, and press **Race**. You start last of six.
+Pick a track, a car and 3 or 5 laps, then press **Race**. The six cars differ only in livery and all handle the same. You start last on the grid.
 
 ## Controls
 
@@ -36,7 +36,8 @@ Touch controls appear automatically on touch screens.
 
 ## Features
 
-- Five AI opponents with their own top speed, cornering skill and racing line
+- Six cars to choose from; the AI drives the other five
+- AI opponents with their own top speed, cornering skill and racing line
 - Arcade handling with a light drift; grass and gravel slow you down, kerbs only rattle
 - Soft collisions with cars and barriers, plus sparks, tyre smoke, dust and skid marks
 - Live position, lap counter, timer, speedometer and minimap
@@ -52,7 +53,7 @@ Everything lives in the script inside `index.html`, which starts with a table of
 | --- | --- |
 | Car handling: speed, grip, braking | `CAR` |
 | AI difficulty: `top` is straight-line speed, `skill` is cornering speed | `AI_TRAITS` |
-| Driver names and liveries | `DRIVERS` |
+| Car liveries and driver names | `DRIVERS` |
 | Track layouts: corner points as `[x, y, radius]` | `TRACKS` |
 
 Mild rubber-banding keeps races close. It is the `band` value in `aiInput()`.
