@@ -28,15 +28,20 @@ Touch controls appear automatically on touch screens.
 
 ## Tracks
 
-The three circuits follow the real layouts, corner for corner, built from surveyed map coordinates.
+Eight circuits follow the real layouts, corner for corner, built from surveyed map coordinates.
 
 | Track | Character | Quick lap |
 | --- | --- | --- |
 | Monza | High speed: long straights broken by chicanes, then the Parabolica | about 42 s |
 | Monaco | Tight streets: walls all round, the hairpin, the harbour front | about 38 s |
 | Silverstone | Balanced: Maggotts and Becketts, long straights, slow Vale | about 43 s |
+| Spa | Long and flowing: Eau Rouge, the Kemmel straight, deep forest | about 48 s |
+| Interlagos | Twisty infield: the Senna S and a long climb home, run anticlockwise | about 36 s |
+| Zandvoort | Seaside dunes: Tarzan and one bend after another | about 36 s |
+| Austin | Esses and hairpins: steep first corner, long back straight, anticlockwise | about 41 s |
+| Spielberg | Short and quick: few corners, big braking | about 34 s |
 
-A few liberties make them raceable: the roads are far wider than scale, laps take about half as long as in real life, and each map is turned a quarter. The tightest corners are opened slightly, most of all Monaco's hairpin.
+A few liberties make them raceable: the roads are far wider than scale, laps take about half as long as in real life, and some maps are turned a quarter. The tightest corners are opened slightly, most of all Monaco's hairpin.
 
 Circuit data: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT License. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
