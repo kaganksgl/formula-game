@@ -4,7 +4,9 @@ A top-down, pixel-art Formula racing game in a single HTML file. No libraries, n
 
 ## Play
 
-Download or clone the repository and open `index.html` in a modern browser.
+**[Play it in your browser](https://kaganksgl.github.io/formula-game/)** on desktop or mobile.
+
+To run it locally, download or clone the repository and open `index.html` in a modern browser.
 
 ```sh
 git clone https://github.com/kaganksgl/formula-game.git
