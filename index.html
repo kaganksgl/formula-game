@@ -86,8 +86,15 @@ input:checked + .chip { background: var(--yellow); color: var(--ink); }
 .startrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .cars { flex: 1 0 100%; }
 .cars div { display: flex; gap: 20px; padding: 4px; }
-.cars .card { --slot: #686c7c; padding: 8px 16px; }              /* light tarmac, so dark tyres and wings show */
+.cars .card { --slot: #686c7c; flex-direction: column; gap: 8px; padding: 8px 16px; }            /* light tarmac, so dark tyres and wings show */
 .cars canvas { display: block; width: 34px; height: 62px; }
+.cars .bar { display: flex; gap: 2px; margin-top: 2px; }
+.cars .bar + .bar { margin-top: -5px; }
+.cars .bar i { width: 4px; height: 4px; background: rgba(18, 19, 26, .4); }
+.cars .bar.speed i.lit, .key.speed::before { background: var(--yellow); }
+.cars .bar.grip i.lit, .key.grip::before { background: #4be08a; }
+.key { margin-left: 12px; white-space: nowrap; }
+.key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
 .laps div { display: flex; gap: 20px; padding: 4px; }
 .chip { display: block; padding: 8px 16px; min-height: 40px; white-space: nowrap; }
 .hint { margin-top: 20px; color: var(--muted); }
@@ -212,7 +219,7 @@ body.touch.playing #pads { display: block; }
     </fieldset>
     <div class="startrow">
       <fieldset class="cars">
-        <legend>Your car</legend>
+        <legend>Car <span class="key speed">Speed</span> <span class="key grip">Grip</span></legend>
         <div id="carrow"></div>
       </fieldset>
       <fieldset class="laps">
@@ -494,56 +501,106 @@ function drawText(g, text, x, y, scale = 1, color = '#f2efe6', shadow = '#12131a
 const textWidth = (text, scale = 1) => (String(text).length * 6 - 1) * scale;
 
 /* ============ 3. SPRITES ============ */
-// Car seen from above, nose up. Front wheels are separate so they can steer.
-// B body  D body shade  S stripe/wings  K carbon  T tyre  t tyre shine  C cockpit  H helmet
-const CAR_ROWS = [
-  '.SSSSSBBBSSSSS.',
-  'SSSSSSBBBSSSSSS',
-  'KK...KBBBK...KK',
-  '......BBB......',
-  '......BBB......',
-  '......BBB......',
-  '.....KBBBK.....',
-  '....KKBSBKK....',
-  '......BSB......',
-  '......BSB......',
-  '.....BBSBB.....',
-  '.....BBSBB.....',
-  '...KBBBCBBBK...',
-  '..KBBBCCCBBBK..',
-  '..DBBBCHCBBBD..',
-  '..DBBBHHHBBBD..',
-  '..DBBBCHCBBBD..',
-  '..DBBBBSBBBBD..',
-  '..DDBBBSBBBDD..',
-  '...DBBBSBBBD...',
-  'TTTTDBBSBBDTTTT',
-  'TttTKDBSBDKTttT',
-  'TttTKDBSBDKTttT',
-  'TttTKKBSBKKTttT',
-  'TttT.KBSBK.TttT',
-  'TTTT..KBK..TTTT',
-  '.KSSSSSSSSSSSK.',
-  '.KBBBBBBBBBBBK.',
-  '.KKKKKKKKKKKKK.',
-];
+// Cars seen from above, nose up, one character per pixel. The front wheels are separate so they can steer.
+// Shared: K k carbon  T t tyre  C cockpit  H helmet. Every other letter is that car's own paint (see DRIVERS).
 const WHEEL_ROWS = ['TTT', 'TtT', 'TtT', 'TtT', 'TTT'];
-const TYRE = { T: '#17181f', t: '#3b3d49', K: '#22232c', C: '#0e0f14' };
+const COMMON = { T: '#17181f', t: '#3b3d49', K: '#22232c', k: '#565a69', C: '#0e0f14' };
 
-// The player picks one of these cars and shows up as "YOU"; the other five are driven by the AI.
-const DRIVERS = [
-  { name: 'CONTI', color: 'Red',      body: '#d8262c', dark: '#8e1519', trim: '#f2efe6', helmet: '#ffcf3f' },
-  { name: 'STERLING', color: 'Silver', body: '#c3c9d2', dark: '#7d8591', trim: '#12b5a6', helmet: '#12b5a6' },
-  { name: 'DUVAL', color: 'Blue', body: '#2a5fd8', dark: '#16357f', trim: '#ffcf3f', helmet: '#f2efe6' },
-  { name: 'MORI', color: 'Yellow', body: '#ffcc22', dark: '#b98a0c', trim: '#2b2d38', helmet: '#2a5fd8' },
-  { name: 'ASHBY', color: 'Green', body: '#139152', dark: '#0a4f2d', trim: '#f2efe6', helmet: '#ffcf3f' },
-  { name: 'VAN LOO', color: 'Orange', body: '#ff7a1a', dark: '#b34c08', trim: '#2a5fd8', helmet: '#17181f' },
-];
-const WHEEL_IMG = matrixSprite(WHEEL_ROWS, TYRE, 1);
-const CAR_SHADOW = matrixSprite(CAR_ROWS.map(r => r.replace(/[^.]/g, 'X')), { X: '#0b0c12' }, 1);
-for (const d of DRIVERS) {
-  d.img = matrixSprite(CAR_ROWS, { ...TYRE, B: d.body, D: d.dark, S: d.trim, H: d.helmet }, 1);
+// The rear tyres and carbon edges are the same on every car, so a livery only lists its painted middle.
+// Rows 0-11 and 26-28 are full width; rows 12-25 are wrapped by carRows().
+function carRows(front, body, wing) {
+  const wrap = (row, i) => {
+    const pad = '.'.repeat((15 - row.length) / 2);
+    if (i < 8) return pad + row + pad;
+    const tyre = i === 8 || i === 13 ? 'TTTT' : 'TttT', gap = '.'.repeat((7 - row.length) / 2);
+    return tyre + gap + row + gap + tyre;
+  };
+  return [...front, ...body.map(wrap), ...wing, '.KKKKKKKKKKKKK.'];
 }
+
+/* Six cars, coloured after 2026 Formula 1 liveries. No real names or logos are used.
+   speed: top speed factor   grip: cornering factor   (1% speed is worth about 2.5% grip
+          over a lap: speed pays at Royal Park, grip at Port Azure, and Airfield GP is even)
+   body:  colour on the minimap and in the results
+   ai:    how this driver races when the computer has the car (see section 9)
+   The player's car shows up as "YOU"; the AI drives the other five. */
+const DRIVERS = [
+  {
+    name: 'STERLING', look: 'black and silver with teal lines', body: '#c3c9d2', helmet: '#e2f24a',
+    speed: 1.03, grip: .925,
+    ai: { top: .95, skill: .895, lane: 0, jit: 4, wob: .5, react: .12 },
+    paint: { M: '#15171c', S: '#cdd3db', s: '#8d95a3', P: '#14c8b4' },
+    rows: carRows(
+      ['.MMMMMSSSMMMMM.', 'PPPPPPSSSPPPPPP', 'MM...KSSSK...MM', '......SSS......', '......SSS......', '......SSS......',
+       '.....KSSSK.....', '....KKsSsKK....', '......PsP......', '......PMP......', '.....SMMMS.....', '.....SMMMS.....'],
+      ['KMSMCMSMK', 'KMSSCCCSSMK', 'KMSMCHCMSMK', 'KMSMHHHMSMK', 'KPSMCHCMSPK', 'KMPSMMMSPMK', 'KMMPSMSPMMK', 'KMMPMPMMK',
+       'KMMSMMK', 'KMMSMMK', 'KMMMMMK', 'KKMMMKK', 'KMSMK', 'KMK'],
+      ['.SMMMMMMMMMMMS.', '.SMMMPPPPPMMMS.']),
+  },
+  {
+    name: 'CONTI', look: 'red with a white engine cover', body: '#e01020', helmet: '#ffd21f',
+    speed: 1.018, grip: .955,
+    ai: { top: .95, skill: .895, lane: 7, jit: 5, wob: .7, react: .22 },
+    paint: { R: '#e01020', r: '#9c0b16', W: '#f5f3ee', Y: '#ffd21f' },
+    rows: carRows(
+      ['.kkkkkRRRkkkkk.', 'KKKKKKRRRKKKKKK', 'RR...KRRRK...RR', '......RRR......', '......RYR......', '......RRR......',
+       '.....KRWRK.....', '....KKRWRKK....', '......RRR......', '......RRR......', '.....RRWRR.....', '.....RWWWR.....'],
+      ['KRRWCWRRK', 'KRRWCCCWRRK', 'KRRWCHCWRRK', 'KRRWHHHWRRK', 'KRRWCHCWRRK', 'KRRWWWWWRRK', 'KrRRWWWRRrK', 'KRRWWWRRK',
+       'KRRWRRK', 'KrRWRrK', 'KrRWRrK', 'KKRRRKK', 'KrRrK', 'KRK'],
+      ['.RkkkkkkkkkkkR.', '.RKKKKKKKKKKKR.']),
+  },
+  {
+    name: 'ADLER', look: 'deep blue with a yellow and red nose', body: '#2446c8', helmet: '#f5f3ee',
+    speed: .982, grip: 1.045,
+    ai: { top: .955, skill: .905, lane: -6, jit: 5, wob: .6, react: .18 },
+    paint: { B: '#2446c8', b: '#152a7d', Y: '#ffc20e', R: '#e3172f' },
+    rows: carRows(
+      ['.BBKKKYYYKKKBB.', 'BBBRRRYYYRRRBBB', 'BB...KYYYK...BB', '......YYY......', '......YRY......', '......RRR......',
+       '.....KBRBK.....', '....KKBBBKK....', '......BBB......', '......BBB......', '.....BBBBB.....', '.....BBBBB.....'],
+      ['KBBBCBBBK', 'KBBBCCCBBBK', 'KBBBCHCBBBK', 'KBBBHHHBBBK', 'KBBBCHCBBBK', 'KRBBYYYBBRK', 'KbRBYYYBRbK', 'KBBRYRBBK',
+       'KBRRRBK', 'KBRRRBK', 'KbBRBbK', 'KKBRBKK', 'KbBbK', 'KBK'],
+      ['.BkkkkkkkkkkkB.', '.BKKRRRRRRRKKB.']),
+  },
+  {
+    name: 'VAN LOO', look: 'orange and charcoal', body: '#ff8412', helmet: '#d8f23c',
+    speed: .994, grip: 1.015,
+    ai: { top: .955, skill: .895, lane: 10, jit: 7, wob: .9, react: .30 },
+    paint: { O: '#ff8412', o: '#c25c06', A: '#2d2f37', Q: '#19a89c' },
+    rows: carRows(
+      ['.OOOAAOOOAAOOO.', 'OOOOAAOOOAAOOOO', 'QA...KOOOK...AQ', '......OOO......', '......OOO......', '......OOO......',
+       '.....KOOOK.....', '....KKOOOKK....', '......OOO......', '......OAO......', '.....OOAOO.....', '.....OAAAO.....'],
+      ['KOOACAOOK', 'KOOACCCAOOK', 'KOOACHCAOOK', 'KOOAHHHAOOK', 'KAOACHCAOAK', 'KAOOQQQOOAK', 'KAOOAQAOOAK', 'KAOAAAOAK',
+       'KAOAOAK', 'KAOAOAK', 'KAOOOAK', 'KKOOOKK', 'KoOoK', 'KOK'],
+      ['.OOOOOOOOOOOOO.', '.OAAAAAAAAAAAO.']),
+  },
+  {
+    name: 'ASHBY', look: 'racing green with lime lines', body: '#0b8a6c', helmet: '#f5f3ee',
+    speed: .97, grip: 1.075,
+    ai: { top: .955, skill: .88, lane: -11, jit: 9, wob: .8, react: .38 },
+    paint: { G: '#0b8a6c', g: '#065343', L: '#cbe63a', J: '#39a9e6' },
+    rows: carRows(
+      ['.GGGKKGGGKKGGG.', 'GGGGKKGGGKKGGGG', 'GG...KGGGK...GG', '......GGG......', '......GGG......', '......GGG......',
+       '.....KGGGK.....', '....KKLGLKK....', '......LGL......', '......LGL......', '.....LGGGL.....', '.....GGGGG.....'],
+      ['KGGGCGGGK', 'KGGGCCCGGGK', 'KGGGCHCGGGK', 'KGGGHHHGGGK', 'KGGGCHCGGGK', 'KLGGGGGGGLK', 'KgLGGGGGLgK', 'KgLGGGLgK',
+       'KgGGGgK', 'KgGGGgK', 'KgGGGgK', 'KKGGGKK', 'KgGgK', 'KGK'],
+      ['.GJJJJJJJJJJJG.', '.GKKKKKKKKKKKG.']),
+  },
+  {
+    name: 'DUVAL', look: 'blue and pink', body: '#ff5cab', helmet: '#f5f3ee',
+    speed: 1.006, grip: .985,
+    ai: { top: .95, skill: .885, lane: 4, jit: 6, wob: .75, react: .26 },
+    paint: { U: '#1f7ae6', u: '#123a80', P: '#ff5cab' },
+    rows: carRows(
+      ['.KPPPPKKKPPPPK.', 'KPPPPPKUKPPPPPK', 'KK...KKUKK...KK', '......PUP......', '......PUP......', '......PUP......',
+       '.....KPUPK.....', '....KKPUPKK....', '......PUP......', '......PUP......', '.....PUUUP.....', '.....PUUUP.....'],
+      ['KUPPCPPUK', 'KUUPCCCPUUK', 'KUUPCHCPUUK', 'KUUPHHHPUUK', 'KUUPCHCPUUK', 'KUUUUUUUUUK', 'KuUUUUUUUuK', 'KuUUUUUuK',
+       'KPUUUPK', 'KPPUPPK', 'KPPUPPK', 'KKPUPKK', 'KPUPK', 'KUK'],
+      ['.PPPPPPPPPPPPP.', '.PKKKKKKKKKKKP.']),
+  },
+];
+const WHEEL_IMG = matrixSprite(WHEEL_ROWS, COMMON, 1);
+const CAR_SHADOW = matrixSprite(DRIVERS[0].rows.map(r => r.replace(/[^.]/g, 'X')), { X: '#0b0c12' }, 1);
+for (const d of DRIVERS) d.img = matrixSprite(d.rows, { ...COMMON, ...d.paint, H: d.helmet }, 1);
 
 /** Complete car (front wheels included) for the menu's car picker. */
 function carPreview(d) {
@@ -856,7 +913,7 @@ function buildRacingLine(T) {
     const a = at(i - 3), b = at(i + 3);
     const h1 = Math.atan2(Y(i) - Y(a), X(i) - X(a)), h2 = Math.atan2(Y(b) - Y(i), X(b) - X(i));
     const k = Math.abs(angDiff(h2 - h1)) / (3 * T.step);
-    v[i] = Math.min(CAR.top * 1.1, Math.sqrt(CAR.lateral * .8 / Math.max(k, 1e-5)), .8 * CAR.turn / Math.max(k, 1e-5));
+    v[i] = Math.min(CAR.top * 1.5, Math.sqrt(CAR.lateral * .8 / Math.max(k, 1e-5)), .8 * CAR.turn / Math.max(k, 1e-5));
   }
   for (let i = 2 * n; i-- > 0;) v[i % n] = Math.min(v[i % n], Math.sqrt(v[(i + 1) % n] ** 2 + 2 * 400 * T.step));
 }
@@ -1181,14 +1238,14 @@ function makeCar(T, driver, slot, ai) {
   const x = T.x[i] - T.ty[i] * lat, y = T.y[i] + T.tx[i] * lat, a = Math.atan2(T.ty[i], T.tx[i]);
   return {
     driver, ai, x, y, a, px: x, py: y, pa: a, vx: 0, vy: 0, steer: 0, speed: 0, slide: 0,
-    top: CAR.top, pos: {}, surf: SURF.ASPHALT, s: mod(s, T.len), prog: s, lat,
+    top: CAR.top * driver.speed, pos: {}, surf: SURF.ASPHALT, s: mod(s, T.len), prog: s, lat,
     laps: 0, lapStart: 0, best: Infinity, finish: 0, wrongWay: 0, stuck: 0, hitCool: 0, gas: false,
   };
 }
 
-/** Advance one car by dt. Player and AI share exactly the same handling. */
+/** Advance one car by dt. The same rules apply to player and AI; only the car's own speed and grip differ. */
 function stepCar(c, ctl, dt) {
-  const T = G.track;
+  const T = G.track, hold = c.driver.grip;
   c.px = c.x; c.py = c.y; c.pa = c.a;
   c.gas = ctl.gas;
   // Steering is quick to centre and slower to lock, more so at speed: a tap is a nudge, a hold is a corner
@@ -1216,7 +1273,7 @@ function stepCar(c, ctl, dt) {
 
   // Turn the nose, then let grip pull the velocity round behind it: that lag is the drift
   const av = Math.abs(vf), before = Math.hypot(c.vx, c.vy);
-  const yaw = Math.min(CAR.turn, CAR.lateral / Math.max(av, 1)) * Math.min(1, av / 45) * (loose ? .75 : 1);
+  const yaw = Math.min(CAR.turn * Math.sqrt(hold), CAR.lateral * hold / Math.max(av, 1)) * Math.min(1, av / 45) * (loose ? .75 : 1);
   c.a += c.steer * yaw * Math.sign(vf) * dt;
   if (!ctl.steer && !loose && vf > 60 && c.pos.i !== undefined) {              // hands off: settle parallel to the road
     const off = angDiff(Math.atan2(T.ty[c.pos.i], T.tx[c.pos.i]) - c.a);
@@ -1225,7 +1282,7 @@ function stepCar(c, ctl, dt) {
   fx = Math.cos(c.a); fy = Math.sin(c.a);
   vf = c.vx * fx + c.vy * fy;
   let side = c.vy * fx - c.vx * fy;
-  const grip = loose ? 3.4 : lerp(CAR.gripLow, CAR.gripHigh, clamp(av / CAR.top, 0, 1));
+  const grip = loose ? 3.4 : hold * lerp(CAR.gripLow, CAR.gripHigh, clamp(av / CAR.top, 0, 1));
   side *= Math.exp(-grip * dt);
   c.vx = fx * vf - fy * side; c.vy = fy * vf + fx * side;
   const after = Math.hypot(c.vx, c.vy);
@@ -1330,15 +1387,9 @@ function collideCars() {
 }
 
 /* ============ 9. AI DRIVERS ============
-   top: straight-line speed factor   skill: corner speed factor
-   lane: preferred offset from the racing line   wob/jit: slow weaving around it */
-const AI_TRAITS = [
-  { top: .97,  skill: .92, lane: 0,   jit: 4, wob: .5, react: .12 },   // the one to beat
-  { top: .985, skill: .86, lane: 7,   jit: 5, wob: .7, react: .22 },   // fast in a line, careful in corners
-  { top: .945, skill: .93, lane: -6,  jit: 5, wob: .6, react: .18 },   // slow in a line, great in corners
-  { top: .95,  skill: .87, lane: 10,  jit: 7, wob: .9, react: .30 },
-  { top: .935, skill: .83, lane: -11, jit: 9, wob: .8, react: .38 },   // the tail-ender
-];
+   Each driver's `ai` traits, in DRIVERS:
+   top: how much of the car's top speed they use   skill: how close to the limit they corner
+   lane: preferred offset from the racing line     wob/jit: slow weaving around it   react: start delay */
 const DEFAULT_TRAITS = { top: .9, skill: .85, lane: 0, jit: 2, wob: .4, react: .2 };
 
 function aiInput(c, dt) {
@@ -1367,8 +1418,8 @@ function aiInput(c, dt) {
 
   // Corner speed plus gentle rubber-banding towards the player
   const band = G.attract || c === G.player ? 0 : clamp((G.player.prog - c.prog) / 7000, -.11, .02);
-  c.top = CAR.top * m.top * (1 + band);
-  const want = T.speed[mod(Math.floor((c.s + v * .09) / T.step), T.n)] * m.skill * (1 + band);
+  c.top = CAR.top * c.driver.speed * m.top * (1 + band);
+  const want = T.speed[mod(Math.floor((c.s + v * .09) / T.step), T.n)] * Math.sqrt(c.driver.grip) * m.skill * (1 + band);
 
   // Put a stranded car back on the road
   c.stuck = c.speed < 20 ? c.stuck + dt : 0;
@@ -1401,11 +1452,10 @@ function startRace(trackIndex, laps, attract) {
   if (!attract) G.lastLaps = laps;
   particles.length = 0;
   clearInput();
-  // The player starts last, so there is a whole field to overtake
-  // Red's regular driver takes over whichever AI seat the player's choice leaves empty
-  const rivals = DRIVERS.slice(1);
-  if (G.carIndex) rivals[G.carIndex - 1] = DRIVERS[0];
-  G.cars = rivals.map((d, i) => makeCar(T, d, i, AI_TRAITS[i]));
+  // The player starts last, so there is a whole field to overtake. The rivals line up in a new order every race.
+  const rivals = DRIVERS.filter((_, i) => i !== G.carIndex);
+  for (let i = rivals.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [rivals[i], rivals[j]] = [rivals[j], rivals[i]]; }
+  G.cars = rivals.map((d, i) => makeCar(T, d, i, d.ai));
   G.player = makeCar(T, { ...DRIVERS[G.carIndex], name: 'YOU' }, 5, attract ? DEFAULT_TRAITS : null);
   G.cars.push(G.player);
   if (attract) {                                                 // skip ahead so the menu opens on racing
@@ -1651,11 +1701,19 @@ TRACKS.forEach((t, i) => {
   label.querySelector('input').addEventListener('change', () => startRace(i, 3, true));   // preview it behind the menu
   $('trackrow').append(label);
 });
+/** 1 to 6 bars: where a car sits between the worst and best of the six. */
+function rating(key, d) {
+  const all = DRIVERS.map(o => o[key]), lo = Math.min(...all), hi = Math.max(...all);
+  return 1 + Math.round((d[key] - lo) / (hi - lo) * 5);
+}
 DRIVERS.forEach((d, i) => {
-  const label = document.createElement('label');
-  label.innerHTML = `<input type="radio" name="car" value="${i}" aria-label="${d.color}" ${i ? '' : 'checked'}><span class="card"></span>`;
-  label.title = d.color;
-  label.querySelector('.card').append(carPreview(d));
+  const label = document.createElement('label'), speed = rating('speed', d), grip = rating('grip', d);
+  const bar = (kind, n) => `<span class="bar ${kind}">${[1, 2, 3, 4, 5, 6].map(k => `<i${k <= n ? ' class="lit"' : ''}></i>`).join('')}</span>`;
+  const about = `${d.name}: ${d.look}. Speed ${speed} of 6, grip ${grip} of 6`;
+  label.innerHTML = `<input type="radio" name="car" value="${i}" aria-label="${about}" ${i ? '' : 'checked'}>
+    <span class="card">${bar('speed', speed)}${bar('grip', grip)}</span>`;
+  label.title = about;
+  label.querySelector('.card').prepend(carPreview(d));
   $('carrow').append(label);
 });
 $('setup').addEventListener('submit', e => {
