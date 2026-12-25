@@ -75,7 +75,7 @@ This is an unofficial, non-commercial fan project. It is not affiliated with or 
 - Soft collisions with cars and barriers, plus sparks, tyre smoke, dust and skid marks
 - Live position, lap counter, timer, speedometer and minimap
 - Podium ceremony for the top three, with trophies, champagne and confetti (click, tap or press Enter to skip)
-- Final standings with finish times and your best lap
+- Final standings with finish times and your best lap, with the fastest lap of the race in purple
 - Engine, tyre and collision sounds synthesised with the Web Audio API
 - Scales to desktop, portrait and landscape screens in whole pixels, so the art stays crisp
 

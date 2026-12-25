@@ -126,7 +126,12 @@ tr.you .swatch { box-shadow: 0 0 0 2px var(--ink); }
   position: sticky; bottom: 0; margin: 4px 0 0; padding: 12px 4px 8px; background: var(--panel);
 }
 .stack { flex-direction: column; }
+.laptimes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .best { color: var(--yellow); }
+/* Purple marks the fastest lap of the race, as on real timing screens; if it is the player's, their whole row turns purple */
+.fastest, tr.fast td, tr.fast td.team { color: #cf8bff; }
+tr.you.fast { background: #7d2fc7; }
+tr.you.fast td, tr.you.fast td.team { color: var(--cream); }
 
 /* ---------- In-race buttons ---------- */
 #topbar {
@@ -290,7 +295,7 @@ body.touch.playing #pads { display: block; }
       <thead><tr><th>Pos</th><th>Driver</th><th class="team">Team</th><th>Time</th></tr></thead>
       <tbody id="resBody"></tbody>
     </table>
-    <p class="best" id="resBest"></p>
+    <div class="laptimes"><p class="best" id="resBest"></p><p class="fastest" id="resFast"></p></div>
     <div class="actions">
       <button class="btn" id="again">Race again</button>
       <button class="btn" id="toMenu">Main menu</button>
@@ -2209,9 +2214,11 @@ function showResults() {
   if (Sfx.crowd) { Sfx.crowd.stop(); Sfx.crowd = null; }
   const order = standings(), place = order.indexOf(G.player) + 1;
   $('resTitle').textContent = place === 1 ? 'You win!' : 'You finished P' + place;
+  const quickest = order.reduce((a, c) => c.best < a.best ? c : a);
   $('resBody').replaceChildren(...order.map((c, i) => {
     const tr = document.createElement('tr');
-    if (c === G.player) tr.className = 'you';
+    tr.classList.toggle('you', c === G.player);
+    tr.classList.toggle('fast', c === quickest);
     const cell = text => { const td = document.createElement('td'); td.textContent = text; tr.append(td); return td; };
     cell(i + 1);
     const sw = document.createElement('i'); sw.className = 'swatch'; sw.style.background = c.driver.body;
@@ -2221,6 +2228,7 @@ function showResults() {
     return tr;
   }));
   $('resBest').textContent = 'Your best lap ' + fmtTime(G.player.best);
+  $('resFast').textContent = `Fastest ${quickest.driver.name} ${fmtTime(quickest.best)}`;
   show('results');
   $('again').focus({ preventScroll: true });
 }
