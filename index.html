@@ -1553,6 +1553,16 @@ const Sfx = {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur);
   },
+  /** Crowd noise: filtered noise that swells and fades. */
+  cheer(secs) {
+    if (!this.ctx) return;
+    const a = this.ctx, t = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = this.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = .7;
+    g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.12, t + 1.5); g.gain.setValueAtTime(.12, t + secs - 1);
+    g.gain.linearRampToValueAtTime(.001, t + secs);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t); s.stop(t + secs);
+    this.crowd = s;
+  },
   thud(power) {
     if (!this.ctx) return;
     const a = this.ctx, t = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
@@ -1603,6 +1613,7 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e =
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' && !e.repeat) { toggleMute(); return; }
+  if (G.state === 'podium' && ['Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); if (!e.repeat) skipPodium(); return; }
   if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) { if (G.paused) resume(); else pause(); return; }
   if (KEYMAP[e.code] && isPlaying()) {
     keysDown.add(e.code); e.preventDefault();
@@ -1821,7 +1832,7 @@ function aiInput(c, dt) {
 }
 
 /* ============ 10. RACE FLOW ============
-   G.state: 'grid' (start lights) -> 'race' -> 'done' (player finished, results pending) -> 'results'
+   G.state: 'grid' (start lights) -> 'race' -> 'done' (player finished) -> 'podium' -> 'results'
    In attract mode the same simulation runs behind the menu. */
 const G = {
   state: 'grid', attract: true, paused: false, quiet: false, laps: 3, trackIndex: 0, carIndex: 0,
@@ -1830,7 +1841,7 @@ const G = {
 };
 const builtTracks = [];
 const getTrack = i => builtTracks[i] || (builtTracks[i] = buildTrack(TRACKS[i]));
-const isPlaying = () => !G.attract && !G.paused && G.state !== 'results';
+const isPlaying = () => !G.attract && !G.paused && G.state !== 'podium' && G.state !== 'results';
 
 function startRace(trackIndex, laps, attract) {
   const T = getTrack(trackIndex);
@@ -1859,6 +1870,7 @@ function startRace(trackIndex, laps, attract) {
 
 function step(dt) {
   G.clock += dt;
+  if (G.state === 'podium') { if (G.clock > G.podium.start + PODIUM_TIME) showResults(); return; }
   if (G.state === 'grid') {
     const lit = clamp(Math.floor((G.clock - .6) / .75) + 1, 0, 5);
     if (lit > G.lights) { G.lights = lit; Sfx.tone(440, .18); }
@@ -1873,7 +1885,7 @@ function step(dt) {
     updateParticles(dt);
     G.shake = Math.max(0, G.shake - 14 * dt);
     if (G.message && G.clock > G.message.until) G.message = null;
-    if (G.state === 'done' && G.clock > G.doneAt + 2.6) showResults();
+    if (G.state === 'done' && G.clock > G.doneAt + 2.6) startPodium();
   }
 }
 
@@ -1927,6 +1939,7 @@ function drawCar(c, x, y, a) {
 }
 
 function render(alpha, dt) {
+  if (G.state === 'podium') { renderPodium(); return; }
   const T = G.track, { w, h } = view, hero = G.attract ? standings()[0] : G.player;
 
   // --- Camera: locked to the car, plus a smoothed look-ahead along its velocity
@@ -2025,6 +2038,130 @@ function drawHud(w, h) {
   }
 }
 
+/* ---- Podium: a five-second celebration between the flag and the results ----
+   Everything is drawn from the scene time alone, so there is nothing to update or clean up. */
+const PODIUM_TIME = 5;
+// B suit  D suit shade  S stripe  H helmet  V visor  G glove  K belt and boots
+const LEGS = ['...KKKKKKKK...', '...BBBBBBBB...', '...BBB..BBB...', '...BBB..BBB...', '...BBB..BBB...', '...DDD..DDD...', '...KKK..KKK...'];
+const PILOT_CHEER = ['.GG........GG.', '.BB..HHHH..BB.', '.BB.HHHHHH.BB.', '.BB.HHHHHH.BB.', '.BB.VVVVVV.BB.', '.BB.VVVVVV.BB.',
+  '.BBBHHHHHHBBB.', '..BBBHHHHBBB..', '...BBBSSBBB...', '...BBBSSBBB...', '...BBBSSBBB...', '...BBBBBBBB...', ...LEGS];
+const PILOT_WAVE = ['...........GG.', '.....HHHH..BB.', '....HHHHHH.BB.', '....HHHHHH.BB.', '....VVVVVV.BB.', '....VVVVVV.BB.',
+  '....HHHHHHBBB.', '..BBBHHHHBBB..', '.BBBBBSSBBB...', '.BB.BBSSBBB...', '.BB.BBSSBBB...', '.GG.BBBBBBB...', ...LEGS];
+const TROPHY = ['TTTTTTT', 'TLTTTTT', '.LTTTT.', '..TTT..', '...T...', '..TTT..'];
+const BOTTLE = ['.W.', '.W.', 'NNN', 'NYN', 'NNN'];
+const SUITS = {                                                  // team: [suit, stripe]
+  Mercedes: ['#23252e', '#14c8b4'], Ferrari: ['#e01020', '#f5f3ee'], 'Red Bull': ['#1b2f86', '#ffc20e'], McLaren: ['#ff8412', '#2d2f37'],
+  'Racing Bulls': ['#f2f4fa', '#1d3a9e'], Alpine: ['#1f7ae6', '#ff5cab'], Haas: ['#f2f2f0', '#e6121d'], Audi: ['#a9a8a2', '#ff3d14'],
+  Williams: ['#1668e8', '#f2f4fa'], 'Aston Martin': ['#0b6d56', '#cbe63a'], Cadillac: ['#2b2d35', '#eceef2'],
+};
+const darker = hex => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.substr(i, 2), 16) * .7).toString(16).padStart(2, '0')).join('');
+
+function startPodium() {
+  finishRace();
+  const metals = [['#ffcf3f', '#fff3b0'], ['#7f879b', '#f5f7fb'], ['#cf8445', '#f0b987']];
+  G.podium = {
+    start: G.clock,
+    pilots: standings().slice(0, 3).map((c, i) => {
+      const [B, S] = SUITS[c.driver.team], paint = { B, S, D: darker(B), H: c.driver.helmet, V: '#12131a', G: '#f2efe6', K: '#12131a' };
+      return {
+        name: c.driver.name, team: c.driver.team, you: c === G.player,
+        cheer: matrixSprite(PILOT_CHEER, paint), wave: matrixSprite(PILOT_WAVE, paint),
+        trophy: matrixSprite(TROPHY, { T: metals[i][0], L: metals[i][1] }),
+      };
+    }),
+    bottle: matrixSprite(BOTTLE, { W: '#f2efe6', N: '#1f5c38', Y: '#ffcf3f' }),
+  };
+  G.state = 'podium'; G.message = null;
+  clearInput();
+  document.body.classList.remove('playing');                     // no pedals or pause during the ceremony
+  $('btnPause').hidden = true;
+  [[523, 0], [523, 150], [523, 300], [698, 450], [880, 750], [784, 1000], [880, 1150], [1047, 1300]].forEach(([n, at], i, all) =>
+    setTimeout(() => { if (G.state === 'podium') Sfx.tone(n, i === all.length - 1 ? .9 : .18, 'square', .16); }, at));
+  Sfx.cheer(PODIUM_TIME);
+}
+function skipPodium() { if (G.state === 'podium' && G.clock - G.podium.start > 1) showResults(); }
+
+function renderPodium() {
+  const { w, h } = view, t = G.clock - G.podium.start, S = Math.max(1, Math.min(4, Math.floor(Math.min(w / 112, h / 116))));
+  const rect = (c, x, y, a, b) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
+  const label = (text, x, y, scale, color, shadow) => drawText(ctx, text, Math.round(x - textWidth(text, scale) / 2), Math.round(y), scale, color, shadow);
+  const image = (img, x, y) => ctx.drawImage(img, Math.round(x), Math.round(y), img.width * S, img.height * S);
+  const mid = w >> 1, floor = Math.round(Math.min(h * .86, h / 2 + 50 * S));
+
+  // Sky in flat bands, then the backdrop wall with a kerb along the top
+  ['#2f7fc4', '#4595d3', '#62abdf', '#86c2ea'].forEach((c, i) => rect(c, 0, h * i / 4, w, h / 4 + 1));
+  const wall = Math.min(w, 128 * S), wx = mid - (wall >> 1), wy = floor - 88 * S;
+  rect('#dfe2ea', wx, wy, wall, 88 * S);
+  for (let i = 0; i * 6 * S < wall; i++) {
+    rect(i & 1 ? '#f2efe6' : '#d8262c', wx + i * 6 * S, wy, Math.min(6 * S, wall - i * 6 * S), 3 * S);
+    for (let j = 0; j < 14; j++) if ((i + j) & 1) rect('#d3d7e1', wx + i * 6 * S, wy + 3 * S + j * 6 * S, Math.min(6 * S, wall - i * 6 * S), 6 * S);
+  }
+  const title = G.track.def.name + ' Grand Prix', big = textWidth(title, 2) < wall - 8 ? 2 : 1;
+  label(title, mid, Math.max(8, wy - 11 * big - 4), big, '#f2efe6');
+  rect('#5b6073', 0, floor, w, h - floor);
+  rect('#7d8294', 0, floor, w, 2 * S);
+
+  // Steps from left to right: second, first, third
+  const bw = 36 * S, ns = Math.max(1, Math.floor((bw - 2) / textWidth('ASTON MARTIN')));       // names as large as the steps allow
+  [[1, -1, 26], [2, 1, 20], [0, 0, 34]].forEach(([k, side, high]) => {
+    const p = G.podium.pilots[k], x = mid + side * bw, top = floor - high * S;
+    rect('#b4b9c7', x - bw / 2, top, bw, high * S);
+    rect('#f2efe6', x - bw / 2, top, bw, 2 * S);
+    rect('#8d93a6', x + bw / 2 - S, top + 2 * S, S, (high - 2) * S);
+    label(k + 1, x, top + 4 * S, 2, ['#a87a00', '#5b6073', '#8a4a18'][k], null);
+    label(p.name, x, floor - 21 * ns, ns, p.you ? '#d8262c' : '#12131a', null);
+    label(p.team, x, floor - 11 * ns, ns, '#4b5063', null);
+
+    // Third, second, then the winner hop up; then everyone jumps for joy
+    const t0 = [1, .6, .2][k], arrive = clamp((t - t0) / .4, 0, 1);
+    if (arrive <= 0) return;
+    const party = t > 1.5, beat = t * (k ? 2.1 : 2.6) + k * .37;
+    const hop = party && !calmMotion ? Math.abs(Math.sin(beat * Math.PI)) * (k ? 4 : 7) * S : 0;
+    const rise = (1 - arrive) * 16 * S - Math.sin(arrive * Math.PI) * 8 * S;
+    const cheer = party && Math.floor(beat) % 3 !== 2, img = cheer ? p.cheer : p.wave;
+    const px = x - 7 * S, py = top - 19 * S - hop + rise;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, w, top + (arrive < 1 ? 0 : S)); ctx.clip();                    // climbs up from behind the step
+    image(img, px, py);
+    if (party) {
+      image(p.trophy, px + 8.5 * S, py - 6 * S);
+      if (k && t > 2.2) image(G.podium.bottle, px + .5 * S, py + (cheer ? -5 : 9) * S);
+    }
+    ctx.restore();
+  });
+
+  // Champagne from both sides, raining on the winner
+  if (t > 2.3) for (const [side, high] of [[-1, 26], [1, 20]]) {
+    const sx = mid + side * bw - 5 * S, sy = floor - (high + 25) * S;
+    for (let i = 0; i < 46; i++) {
+      const age = (t * 1.5 + i / 46) % 1;
+      if (t - 2.3 < age * .6) continue;
+      const spread = hash(i, 7) / 255, x = sx - side * age * (22 + spread * 22) * S, y = sy - (38 + spread * 16) * S * age + 58 * S * age * age;
+      rect(i % 3 ? '#fff6cf' : '#ffffff', x, y, S, S);
+    }
+  }
+  // Crowd in front, hands and flags in the air
+  const suits = Object.values(SUITS), step = 9 * S;
+  const rows = Math.max(3, Math.ceil((h - floor) / (8 * S)));
+  for (let row = 0; row < rows; row++) for (let i = -1; i * step < w + step; i++) {
+    const n = hash(i + 40, row + 3), x = i * step + (row & 1) * step / 2 + n % 3 * S, bob = calmMotion ? 0 : Math.abs(Math.sin(t * 5 + n)) * 2 * S;
+    const y = Math.max(floor + 5 * S, h - (rows - row) * 8 * S) - bob;
+    rect(suits[n % suits.length][n >> 4 & 1], x, y + 5 * S, 7 * S, 12 * S);
+    rect(['#e7b08c', '#8c5a3c', '#c98f68', '#f0c8a8'][n & 3], x + 2 * S, y, 4 * S, 5 * S);
+    if (n % 3 === 0) rect('#e7b08c', x + (n & 4 ? 0 : 6) * S, y - 3 * S, S, 7 * S);
+    if (n % 7 === 0) { rect('#3b3d49', x + 7 * S, y - 10 * S, S, 12 * S); rect(suits[n % 11][0], x + 8 * S, y - 10 * S + Math.round(Math.sin(t * 6 + n)) * S, 6 * S, 4 * S); }
+  }
+  // Confetti
+  if (t > 1.5) for (let i = 0; i < 130; i++) {
+    const a = hash(i, 1), b = hash(i, 2), y = (t - 1.5) * (50 + b * .25) * S / 2 - b / 255 * h * .9;
+    if (y < 0) continue;
+    rect(suits[i % 11][i & 1], a / 255 * w + Math.sin(t * 3 + i) * 5 * S, y % h, S * (1 + (Math.floor(t * 6 + i) & 1)), S);
+  }
+  // Fade in and out
+  const dark = Math.max(1 - t / .25, (t - PODIUM_TIME + .3) / .3);
+  if (dark > 0) { ctx.globalAlpha = Math.min(1, dark); rect('#12131a', 0, 0, w, h); ctx.globalAlpha = 1; }
+}
+
 /* ============ 12. MENUS & MAIN LOOP ============ */
 function show(id) {
   for (const s of ['menu', 'pause', 'results']) $(s).hidden = s !== id;
@@ -2061,12 +2198,15 @@ function toggleMute() {
   try { localStorage.setItem('pgp-muted', Sfx.muted ? '1' : ''); } catch { /* storage can be blocked for local files */ }
 }
 
-function showResults() {
-  // Run the rest of the race at full speed so every finishing time is real
+/** Run the rest of the race at full speed so every finishing time is real. */
+function finishRace() {
   G.quiet = true;
   for (let k = 0; k < 240 / DT && G.cars.some(c => !c.finish); k++) step(DT);
   G.quiet = false; particles.length = 0;
+}
+function showResults() {
   G.state = 'results'; G.message = null;
+  if (Sfx.crowd) { Sfx.crowd.stop(); Sfx.crowd = null; }
   const order = standings(), place = order.indexOf(G.player) + 1;
   $('resTitle').textContent = place === 1 ? 'You win!' : 'You finished P' + place;
   $('resBody').replaceChildren(...order.map((c, i) => {
@@ -2123,6 +2263,7 @@ $('setup').addEventListener('submit', e => {
   beginRace(+f.get('track'), +f.get('laps'));
 });
 $('btnPause').addEventListener('click', pause);
+canvas.addEventListener('click', skipPodium);
 $('btnMute').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 $('resume').addEventListener('click', resume);
 $('restart').addEventListener('click', () => beginRace(G.trackIndex, G.lastLaps));

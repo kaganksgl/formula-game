@@ -74,6 +74,7 @@ This is an unofficial, non-commercial fan project. It is not affiliated with or 
 - Arcade handling with a light drift; grass and gravel slow you down, kerbs only rattle
 - Soft collisions with cars and barriers, plus sparks, tyre smoke, dust and skid marks
 - Live position, lap counter, timer, speedometer and minimap
+- Podium ceremony for the top three, with trophies, champagne and confetti (click, tap or press Enter to skip)
 - Final standings with finish times and your best lap
 - Engine, tyre and collision sounds synthesised with the Web Audio API
 - Scales to desktop, portrait and landscape screens in whole pixels, so the art stays crisp
