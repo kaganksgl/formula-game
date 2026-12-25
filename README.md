@@ -28,11 +28,17 @@ Touch controls appear automatically on touch screens.
 
 ## Tracks
 
-| Track | Character |
-| --- | --- |
-| Royal Park | High speed: long straights, chicanes and wide sweepers |
-| Port Azure | Tight streets: narrow, walled in, with a hairpin |
-| Airfield GP | Balanced: fast straights and flowing S-curves |
+The three circuits follow the real layouts, corner for corner, built from surveyed map coordinates.
+
+| Track | Character | Quick lap |
+| --- | --- | --- |
+| Monza | High speed: long straights broken by chicanes, then the Parabolica | about 42 s |
+| Monaco | Tight streets: walls all round, the hairpin, the harbour front | about 38 s |
+| Silverstone | Balanced: Maggotts and Becketts, long straights, slow Vale | about 43 s |
+
+A few liberties make them raceable: the roads are far wider than scale, laps take about half as long as in real life, and each map is turned a quarter. The tightest corners are opened slightly, most of all Monaco's hairpin.
+
+Circuit data: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT License. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Cars
 
@@ -54,7 +60,7 @@ The grid has one car and driver from each of the 11 teams in the 2026 Formula 1 
 
 Ratings are out of 10. They are this game's own grades, loosely based on the 2026 season. All eleven AI drivers are equally skilled, so the differences come from the cars.
 
-This is an unofficial, non-commercial fan project. It is not affiliated with or endorsed by Formula 1, or by any team or driver. Names belong to their owners, and no logos are used.
+This is an unofficial, non-commercial fan project. It is not affiliated with or endorsed by Formula 1, or by any team, driver or circuit. Names belong to their owners, and no logos are used.
 
 ## Features
 
@@ -77,7 +83,7 @@ Everything lives in the script inside `index.html`, which starts with a table of
 | Each car's team, driver, `speed`, `grip` and pixel-art livery | `DRIVERS` |
 | How much each rating point is worth | `RATING` |
 | AI difficulty: `top` is straight-line speed, `skill` is cornering speed | `ai` in `DRIVERS` |
-| Track layouts: corner points as `[x, y, radius]` | `TRACKS` |
+| Track layouts: centre lines as x, y pairs, plus road width | `TRACKS` |
 
 Mild rubber-banding keeps races close. It is the `band` value in `aiInput()`.
 
