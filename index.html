@@ -549,16 +549,15 @@ function carRows(front, body, wing) {
 }
 
 /* The 2026 grid: one car and one driver from each of the 11 teams. Fan project, no logos used.
-   speed: top speed factor   grip: cornering factor   (1% speed is worth about 2.5% grip
-          over a lap: speed pays at Royal Park, grip at Port Azure, and Airfield GP is even)
+   speed, grip: ratings out of 10, shown as bars in the menu. See RATING for what a point is worth.
    body:  colour on the minimap and in the results
    ai:    how this driver races when the computer has the car (see section 9)
    The player's car shows up as "YOU"; the AI drives all the others. */
 const DRIVERS = [
   {
     team: 'Mercedes', name: 'ANTONELLI', look: 'black and silver with teal lines', body: '#14c8b4', helmet: '#e2f24a',
-    speed: 1.03, grip: 0.925,
-    ai: { top: .945, skill: .883, lane: 0, jit: 4, wob: 0.5, react: 0.12 },
+    speed: 9.5, grip: 9.7,
+    ai: { top: .95, skill: .883, lane: 0, jit: 5, wob: 0.5, react: 0.12 },
     paint: { M: '#15171c', S: '#cdd3db', s: '#8d95a3', P: '#14c8b4' },
     rows: carRows(
       ['.MMMMMSSSMMMMM.', 'PPPPPPSSSPPPPPP', 'MM...KSSSK...MM', '......SSS......', '......SSS......', '......SSS......',
@@ -569,8 +568,8 @@ const DRIVERS = [
   },
   {
     team: 'Ferrari', name: 'LECLERC', look: 'red with a white engine cover', body: '#e01020', helmet: '#ffd21f',
-    speed: 1.018, grip: 0.955,
-    ai: { top: .945, skill: .883, lane: 7, jit: 5, wob: 0.7, react: 0.22 },
+    speed: 8.0, grip: 9.9,
+    ai: { top: .95, skill: .883, lane: 3, jit: 5, wob: 0.7, react: 0.22 },
     paint: { R: '#e01020', r: '#9c0b16', W: '#f5f3ee', Y: '#ffd21f' },
     rows: carRows(
       ['.kkkkkRRRkkkkk.', 'KKKKKKRRRKKKKKK', 'RR...KRRRK...RR', '......RRR......', '......RYR......', '......RRR......',
@@ -581,8 +580,8 @@ const DRIVERS = [
   },
   {
     team: 'Red Bull', name: 'VERSTAPPEN', look: 'deep blue with a yellow and red nose', body: '#2446c8', helmet: '#f5f3ee',
-    speed: 0.982, grip: 1.045,
-    ai: { top: .950, skill: .893, lane: -6, jit: 5, wob: 0.6, react: 0.18 },
+    speed: 9.2, grip: 9.1,
+    ai: { top: .95, skill: .883, lane: -2, jit: 5, wob: 0.6, react: 0.18 },
     paint: { B: '#2446c8', b: '#152a7d', Y: '#ffc20e', R: '#e3172f' },
     rows: carRows(
       ['.BBKKKYYYKKKBB.', 'BBBRRRYYYRRRBBB', 'BB...KYYYK...BB', '......YYY......', '......YRY......', '......RRR......',
@@ -593,8 +592,8 @@ const DRIVERS = [
   },
   {
     team: 'McLaren', name: 'NORRIS', look: 'orange and charcoal', body: '#ff8412', helmet: '#d8f23c',
-    speed: 0.994, grip: 1.015,
-    ai: { top: .950, skill: .883, lane: 10, jit: 7, wob: 0.9, react: 0.3 },
+    speed: 8.5, grip: 9.5,
+    ai: { top: .95, skill: .883, lane: 3, jit: 5, wob: 0.9, react: 0.3 },
     paint: { O: '#ff8412', o: '#c25c06', A: '#2d2f37', Q: '#19a89c' },
     rows: carRows(
       ['.OOOAAOOOAAOOO.', 'OOOOAAOOOAAOOOO', 'QA...KOOOK...AQ', '......OOO......', '......OOO......', '......OOO......',
@@ -605,8 +604,8 @@ const DRIVERS = [
   },
   {
     team: 'Racing Bulls', name: 'LAWSON', look: 'white with a yellow and red nose', body: '#93a8ff', helmet: '#e3172f',
-    speed: 0.976, grip: 1.06,
-    ai: { top: .950, skill: .878, lane: -9, jit: 6, wob: 0.65, react: 0.24 },
+    speed: 8.9, grip: 7.5,
+    ai: { top: .95, skill: .883, lane: -4, jit: 5, wob: 0.65, react: 0.24 },
     paint: { W: '#f2f4fa', w: '#aab2c8', N: '#1d3a9e', Y: '#ffc20e', R: '#e3172f' },
     rows: carRows(
       ['.WWWKKYYYKKWWW.', 'WWWWKKYYYKKWWWW', 'WW...KYYYK...WW', '......RYR......', '......RRR......', '......WRW......',
@@ -617,8 +616,8 @@ const DRIVERS = [
   },
   {
     team: 'Alpine', name: 'GASLY', look: 'blue and pink', body: '#ff5cab', helmet: '#f5f3ee',
-    speed: 1.006, grip: 0.985,
-    ai: { top: .945, skill: .873, lane: 4, jit: 6, wob: 0.75, react: 0.26 },
+    speed: 9.9, grip: 7.4,
+    ai: { top: .95, skill: .883, lane: 4, jit: 5, wob: 0.75, react: 0.26 },
     paint: { U: '#1f7ae6', u: '#123a80', P: '#ff5cab' },
     rows: carRows(
       ['.KPPPPKKKPPPPK.', 'KPPPPPKUKPPPPPK', 'KK...KKUKK...KK', '......PUP......', '......PUP......', '......PUP......',
@@ -629,8 +628,8 @@ const DRIVERS = [
   },
   {
     team: 'Haas', name: 'BEARMAN', look: 'white and red', body: '#ff9a94', helmet: '#35b8f0',
-    speed: 0.988, grip: 1.03,
-    ai: { top: .950, skill: .878, lane: -3, jit: 6, wob: 0.85, react: 0.28 },
+    speed: 7.1, grip: 6.8,
+    ai: { top: .95, skill: .883, lane: -3, jit: 5, wob: 0.85, react: 0.28 },
     paint: { W: '#f2f2f0', w: '#a9abb2', R: '#e6121d', M: '#1a1b20' },
     rows: carRows(
       ['.RRRWWWWWWWRRR.', 'RRRRKKWRWKKRRRR', 'WW...KWWWK...WW', '......WWW......', '......RWR......', '......RWR......',
@@ -641,8 +640,8 @@ const DRIVERS = [
   },
   {
     team: 'Audi', name: 'HULKENBERG', look: 'silver and black with an orange-red band', body: '#b9b8b2', helmet: '#d8f23c',
-    speed: 1, grip: 1,
-    ai: { top: .945, skill: .878, lane: 2, jit: 5, wob: 0.55, react: 0.32 },
+    speed: 7.4, grip: 7.7,
+    ai: { top: .95, skill: .883, lane: 2, jit: 5, wob: 0.55, react: 0.32 },
     paint: { S: '#c2c0b9', M: '#17181c', F: '#ff3d14', f: '#ff9a2e' },
     rows: carRows(
       ['.SSSSSSSSSSSSS.', 'SSSSSSSFSSSSSSS', 'MM...KSSSK...MM', '......SSS......', '......SSS......', '......SFS......',
@@ -653,8 +652,8 @@ const DRIVERS = [
   },
   {
     team: 'Williams', name: 'SAINZ', look: 'blue with sky blue and white sides', body: '#35b8f0', helmet: '#ffd21f',
-    speed: 1.024, grip: 0.94,
-    ai: { top: .945, skill: .883, lane: -8, jit: 5, wob: 0.7, react: 0.2 },
+    speed: 7.6, grip: 5.9,
+    ai: { top: .95, skill: .883, lane: -5, jit: 5, wob: 0.7, react: 0.2 },
     paint: { V: '#1668e8', v: '#0d3a94', L: '#35b8f0', W: '#f2f4fa' },
     rows: carRows(
       ['.WKKKKVVVKKKKW.', 'KKKKKKVVVKKKKKK', 'WW...KVVVK...WW', '......VVV......', '......VWV......', '......VVV......',
@@ -665,8 +664,8 @@ const DRIVERS = [
   },
   {
     team: 'Aston Martin', name: 'ALONSO', look: 'racing green with lime lines', body: '#0b8a6c', helmet: '#f5f3ee',
-    speed: 0.97, grip: 1.075,
-    ai: { top: .950, skill: .878, lane: -11, jit: 7, wob: 0.8, react: 0.16 },
+    speed: 5.8, grip: 5.5,
+    ai: { top: .95, skill: .883, lane: -5, jit: 5, wob: 0.8, react: 0.16 },
     paint: { G: '#0b8a6c', g: '#065343', L: '#cbe63a', J: '#39a9e6' },
     rows: carRows(
       ['.GGGKKGGGKKGGG.', 'GGGGKKGGGKKGGGG', 'GG...KGGGK...GG', '......GGG......', '......GGG......', '......GGG......',
@@ -677,8 +676,8 @@ const DRIVERS = [
   },
   {
     team: 'Cadillac', name: 'PEREZ', look: 'half black, half white', body: '#f5f3ee', helmet: '#ffd21f',
-    speed: 1.012, grip: 0.97,
-    ai: { top: .945, skill: .873, lane: 12, jit: 7, wob: 0.6, react: 0.34 },
+    speed: 6.5, grip: 4.8,
+    ai: { top: .95, skill: .883, lane: 5, jit: 5, wob: 0.6, react: 0.34 },
     paint: { M: '#16181d', W: '#eceef2', g: '#9aa0ad' },
     rows: carRows(
       ['.MMMMMMgWWWWWW.', 'MMMMMMMgWWWWWWW', 'MM...KMgWK...WW', '......MgW......', '......MgW......', '......MgW......',
@@ -688,6 +687,13 @@ const DRIVERS = [
       ['.MMMMMMgWWWWWW.', '.gKKKKKKKKKKKg.']),
   },
 ];
+// Ratings -> physics. An average car (the `mid` rating) drives exactly as set in CAR; each point
+// above or below changes top speed or cornering by `step`. Bigger steps spread the field out more.
+const RATING = { speed: { mid: 8.0, step: .007 }, grip: { mid: 7.6, step: .0265 } };
+for (const d of DRIVERS) {
+  d.speedFactor = 1 + (d.speed - RATING.speed.mid) * RATING.speed.step;
+  d.gripFactor = 1 + (d.grip - RATING.grip.mid) * RATING.grip.step;
+}
 const WHEEL_IMG = matrixSprite(WHEEL_ROWS, COMMON, 1);
 const CAR_SHADOW = matrixSprite(DRIVERS[0].rows.map(r => r.replace(/[^.]/g, 'X')), { X: '#0b0c12' }, 1);
 for (const d of DRIVERS) d.img = matrixSprite(d.rows, { ...COMMON, ...d.paint, H: d.helmet }, 1);
@@ -1328,14 +1334,14 @@ function makeCar(T, driver, slot, ai) {
   const x = T.x[i] - T.ty[i] * lat, y = T.y[i] + T.tx[i] * lat, a = Math.atan2(T.ty[i], T.tx[i]);
   return {
     driver, ai, x, y, a, px: x, py: y, pa: a, vx: 0, vy: 0, steer: 0, speed: 0, slide: 0,
-    top: CAR.top * driver.speed, pos: {}, surf: SURF.ASPHALT, s: mod(s, T.len), prog: s, lat,
+    top: CAR.top * driver.speedFactor, pos: {}, surf: SURF.ASPHALT, s: mod(s, T.len), prog: s, lat,
     laps: 0, lapStart: 0, best: Infinity, finish: 0, wrongWay: 0, stuck: 0, hitCool: 0, gas: false,
   };
 }
 
 /** Advance one car by dt. The same rules apply to player and AI; only the car's own speed and grip differ. */
 function stepCar(c, ctl, dt) {
-  const T = G.track, hold = c.driver.grip;
+  const T = G.track, hold = c.driver.gripFactor;
   c.px = c.x; c.py = c.y; c.pa = c.a;
   c.gas = ctl.gas;
   // Steering is quick to centre and slower to lock, more so at speed: a tap is a nudge, a hold is a corner
@@ -1508,8 +1514,8 @@ function aiInput(c, dt) {
 
   // Corner speed plus gentle rubber-banding towards the player
   const band = G.attract || c === G.player ? 0 : clamp((G.player.prog - c.prog) / 7000, -.11, .01);
-  c.top = CAR.top * c.driver.speed * m.top * (1 + band);
-  const want = T.speed[mod(Math.floor((c.s + v * .09) / T.step), T.n)] * Math.sqrt(c.driver.grip) * m.skill * (1 + band);
+  c.top = CAR.top * c.driver.speedFactor * m.top * (1 + band);
+  const want = T.speed[mod(Math.floor((c.s + v * .09) / T.step), T.n)] * Math.sqrt(c.driver.gripFactor) * m.skill * (1 + band);
 
   // Put a stranded car back on the road
   c.stuck = c.speed < 20 ? c.stuck + dt : 0;
@@ -1793,8 +1799,6 @@ TRACKS.forEach((t, i) => {
   label.querySelector('input').addEventListener('change', () => startRace(i, 3, true));   // preview it behind the menu
   $('trackrow').append(label);
 });
-/** Where a car sits on the grid for speed or grip: 1 = lowest, DRIVERS.length = highest. */
-const rating = (key, d) => DRIVERS.filter(o => o[key] <= d[key]).length;
 function showCarName() {
   const input = document.querySelector('input[name=car]:checked'), d = DRIVERS[input.value];
   $('carname').innerHTML = `${d.team} <span>${d.name}</span>`;
@@ -1802,11 +1806,11 @@ function showCarName() {
   row.scrollLeft = tile.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2;
 }
 DRIVERS.forEach((d, i) => {
-  const label = document.createElement('label'), n = DRIVERS.length, speed = rating('speed', d), grip = rating('grip', d);
-  const bar = (kind, v) => `<span class="bar ${kind}"><i style="width:${Math.round(4 + 30 * (v - 1) / (n - 1))}px"></i></span>`;
-  const about = `${d.team}, ${d.name}: ${d.look}. Speed ${speed} of ${n}, grip ${grip} of ${n}`;
+  const label = document.createElement('label');
+  const bar = (kind, v) => `<span class="bar ${kind}"><i style="width:${Math.round(3.4 * v)}px"></i></span>`;
+  const about = `${d.team}, ${d.name}: ${d.look}. Speed ${d.speed}, grip ${d.grip} out of 10`;
   label.innerHTML = `<input type="radio" name="car" value="${i}" aria-label="${about}" ${i ? '' : 'checked'}>
-    <span class="card">${bar('speed', speed)}${bar('grip', grip)}</span>`;
+    <span class="card">${bar('speed', d.speed)}${bar('grip', d.grip)}</span>`;
   label.title = about;
   label.querySelector('.card').prepend(carPreview(d));
   label.querySelector('input').addEventListener('change', showCarName);

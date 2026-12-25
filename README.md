@@ -36,30 +36,30 @@ Touch controls appear automatically on touch screens.
 
 ## Cars
 
-The grid has one car and driver from each of the 11 teams in the 2026 Formula 1 season, painted after their 2026 liveries. Each car trades top speed against grip, so the best pick depends on the track: speed pays at Royal Park, grip at Port Azure, and Airfield GP suits them all.
+The grid has one car and driver from each of the 11 teams in the 2026 Formula 1 season, painted after their 2026 liveries. The cars are not equal, so your choice is also your difficulty setting: a Mercedes is among the quickest, and a podium in a Cadillac is an achievement.
 
-Ratings run from 1 (lowest on the grid) to 11 (highest). They are balanced for the game and do not reflect the real cars.
+| Team | Driver | Engine | Speed | Grip |
+| --- | --- | --- | --- | --- |
+| Mercedes | Kimi Antonelli | Mercedes | 9.5 | 9.7 |
+| Ferrari | Charles Leclerc | Ferrari | 8.0 | 9.9 |
+| Red Bull | Max Verstappen | Red Bull Ford | 9.2 | 9.1 |
+| McLaren | Lando Norris | Mercedes | 8.5 | 9.5 |
+| Alpine | Pierre Gasly | Mercedes | 9.9 | 7.4 |
+| Racing Bulls | Liam Lawson | Red Bull Ford | 8.9 | 7.5 |
+| Audi | Nico Hülkenberg | Audi | 7.4 | 7.7 |
+| Haas | Oliver Bearman | Ferrari | 7.1 | 6.8 |
+| Williams | Carlos Sainz | Mercedes | 7.6 | 5.9 |
+| Aston Martin | Fernando Alonso | Honda | 5.8 | 5.5 |
+| Cadillac | Sergio Pérez | Ferrari | 6.5 | 4.8 |
 
-| Team | Driver | Speed | Grip |
-| --- | --- | --- | --- |
-| Mercedes | Kimi Antonelli | 11 | 1 |
-| Williams | Carlos Sainz | 10 | 2 |
-| Ferrari | Charles Leclerc | 9 | 3 |
-| Cadillac | Sergio Pérez | 8 | 4 |
-| Alpine | Pierre Gasly | 7 | 5 |
-| Audi | Nico Hülkenberg | 6 | 6 |
-| McLaren | Lando Norris | 5 | 7 |
-| Haas | Oliver Bearman | 4 | 8 |
-| Red Bull | Max Verstappen | 3 | 9 |
-| Racing Bulls | Liam Lawson | 2 | 10 |
-| Aston Martin | Fernando Alonso | 1 | 11 |
+Ratings are out of 10. They are this game's own grades, loosely based on the 2026 season. All eleven AI drivers are equally skilled, so the differences come from the cars.
 
 This is an unofficial, non-commercial fan project. It is not affiliated with or endorsed by Formula 1, or by any team or driver. Names belong to their owners, and no logos are used.
 
 ## Features
 
 - Eleven cars with their own speed and grip; the AI drives the ten you don't pick, from a new grid order each race
-- AI opponents with their own cornering skill, racing line and reactions
+- AI opponents with their own racing lines and reactions, in cars of very different pace
 - Arcade handling with a light drift; grass and gravel slow you down, kerbs only rattle
 - Soft collisions with cars and barriers, plus sparks, tyre smoke, dust and skid marks
 - Live position, lap counter, timer, speedometer and minimap
@@ -75,6 +75,7 @@ Everything lives in the script inside `index.html`, which starts with a table of
 | --- | --- |
 | Handling shared by all cars: speed, grip, braking | `CAR` |
 | Each car's team, driver, `speed`, `grip` and pixel-art livery | `DRIVERS` |
+| How much each rating point is worth | `RATING` |
 | AI difficulty: `top` is straight-line speed, `skill` is cornering speed | `ai` in `DRIVERS` |
 | Track layouts: corner points as `[x, y, radius]` | `TRACKS` |
 
