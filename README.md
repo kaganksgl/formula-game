@@ -8,11 +8,19 @@ A top-down, pixel-art Formula racing game in a single HTML file. No libraries, n
 
 To run it locally, download or clone the repository and open `index.html` in a modern browser.
 
-```sh
+``sh
 git clone https://github.com/kaganksgl/formula-game.git
-```
+``
 
-Pick a track, a car and 3 or 5 laps, then press **Race**. You start last on the grid.
+Pick a track, a car, 3 or 5 laps and a difficulty, then press **Race**. You start last on the grid.
+
+| Difficulty | Rivals |
+| --- | --- |
+| Easy | Slower on the straights and in corners, and the leaders ease off if you fall behind |
+| Normal | Use their car's full top speed, and still ease off a little |
+| Hard | Corner closer to the limit and never wait for you |
+
+No rival ever has a higher top speed than you would in the same car, apart from a nudge of up to 1% to catch up when you pull ahead of them.
 
 ## Controls
 
@@ -47,7 +55,7 @@ Circuit data: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), M
 
 ## Cars
 
-The grid has one car and driver from each of the 11 teams in the 2026 Formula 1 season, painted after their 2026 liveries. The cars are not equal, so your choice is also your difficulty setting: a Mercedes is among the quickest, and a podium in a Cadillac is an achievement.
+The grid has one car and driver from each of the 11 teams in the 2026 Formula 1 season, painted after their 2026 liveries. The cars are not equal, so your choice matters as much as the difficulty setting: a Mercedes is among the quickest, and a podium in a Cadillac is an achievement.
 
 | Team | Driver | Engine | Speed | Grip |
 | --- | --- | --- | --- | --- |
@@ -88,7 +96,8 @@ Everything lives in the script inside `index.html`, which starts with a table of
 | Handling shared by all cars: speed, grip, braking | `CAR` |
 | Each car's team, driver, `speed`, `grip` and pixel-art livery | `DRIVERS` |
 | How much each rating point is worth | `RATING` |
-| AI difficulty: `top` is straight-line speed, `skill` is cornering speed | `ai` in `DRIVERS` |
+| Easy, Normal and Hard | `LEVELS` |
+| Each AI driver's pace: `top` is straight-line speed, `skill` is cornering speed | `ai` in `DRIVERS` |
 | Track layouts: centre lines as x, y pairs, plus road width | `TRACKS` |
 
 Mild rubber-banding keeps races close. It is the `band` value in `aiInput()`.
