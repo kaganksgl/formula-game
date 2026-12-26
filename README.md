@@ -70,7 +70,7 @@ This is an unofficial, non-commercial fan project. It is not affiliated with or 
 ## Features
 
 - Eleven cars with their own speed and grip; the AI drives the ten you don't pick, from a new grid order each race
-- AI opponents with their own racing lines and reactions, in cars of very different pace
+- AI opponents that plan their overtakes, leave room alongside and brake for the car ahead, each with their own racing line and reactions
 - Arcade handling with a light drift; grass and gravel slow you down, kerbs only rattle
 - Soft collisions with cars and barriers, plus sparks, tyre smoke, dust and skid marks
 - Live position, lap counter, timer, speedometer and minimap
